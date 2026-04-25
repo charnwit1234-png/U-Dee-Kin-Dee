@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U-Dee Kin-Dee</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    /* ── base ── */
+    --black: #080c08;
+    --white: #f0f5f0;
+    --off-white: #e8efe8;
+
+    /* ── danger palette (Phase 2 fast/slow) ── */
+    --red: #ff3d2e;
+    --yellow: #ffb300;
+
+    /* ── eco palette (Phase 2 reduce + Phase 3) ── */
+    --eco-primary:   #4caf7d;   /* fresh leaf green */
+    --eco-bright:    #6fcf97;   /* light mint accent */
+    --eco-deep:      #2d6a4f;   /* forest deep */
+    --eco-soil:      #1b4332;   /* dark earth */
+    --eco-glow:      rgba(76,175,125,0.35);
+
+    /* ── neutral ── */
+    --gray:  #141a14;
+    --gray2: #1e271e;
+    --gray3: #2a382a;
+    --text-dim: #4a5e4a;
+
+    /* ── active green (same as eco-primary for shared use) ── */
+    --green: #4caf7d;
+    --green-dim: #2d6a4f;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Mitr', sans-serif;
+    font-weight: 400;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ───── PHASES ───── */
+  .phase {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.8s ease;
+  }
+  .phase.active { opacity: 1; pointer-events: auto; }
+
+  /* ───── PHASE 1: LOGO ───── */
+  #phase-logo {
+    background: var(--black);
+    gap: 24px;
+  }
+  .logo-ring {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    border: 3px solid var(--eco-primary);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    animation: ring-pulse 2s ease-in-out infinite;
+  }
+  .logo-ring::before {
+    content: '';
+    position: absolute; inset: -8px;
+    border-radius: 50%;
+    border: 1px solid rgba(76,175,125,0.2);
+    animation: ring-pulse 2s ease-in-out infinite 0.3s;
+  }
+  @keyframes ring-pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(76,175,125,0.4); }
+    50% { box-shadow: 0 0 0 16px rgba(76,175,125,0); }
+  }
+  .logo-icon { font-size: 52px; }
+  .logo-title {
+    font-size: clamp(28px,5vw,42px);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--white);
+  }
+  .logo-title span { color: var(--eco-primary); }
+  .logo-sub {
+    font-size: 13px;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ───── PHASE 2: GUILT COUNTER ───── */
+  #phase-counter { background: var(--black); gap: 0; text-align: center; padding: 32px; }
+
+  .counter-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(11px, 1.8vw, 13px);
+    color: #3a4e3a;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.3s;
+  }
+  .counter-wrap {
+    position: relative;
+    display: flex; align-items: baseline;
+    justify-content: center; gap: 12px;
+    margin-bottom: 8px;
+  }
+  .counter-number {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(52px, 13vw, 110px);
+    font-weight: 700;
+    color: var(--red);
+    line-height: 1;
+    text-shadow: 0 0 40px rgba(255,61,46,0.5);
+    transition: color 1.5s ease, text-shadow 1.5s ease;
+  }
+  .counter-number.slowing {
+    color: var(--yellow);
+    text-shadow: 0 0 40px rgba(255,179,0,0.4);
+  }
+  .counter-number.reducing {
+    color: var(--eco-primary);
+    text-shadow: 0 0 50px var(--eco-glow), 0 0 100px rgba(76,175,125,0.15);
+  }
+  .counter-unit {
+    font-size: clamp(14px,2.5vw,20px);
+    color: #4a5e4a;
+    font-weight: 300;
+    padding-bottom: 8px;
+    font-family: 'Mitr', sans-serif;
+  }
+  .counter-label {
+    font-size: clamp(16px,2.8vw,22px);
+    color: #8aaa8a;
+    font-weight: 300;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.6s;
+  }
+  .counter-label strong { color: var(--white); font-weight: 600; }
+
+  .counter-bar-wrap {
+    width: min(500px, 90vw);
+    margin: 0 auto 12px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards 1s;
+  }
+  .counter-bar-bg {
+    height: 4px; background: #1a271a; border-radius: 2px; overflow: hidden;
+  }
+  .counter-bar-fill {
+    height: 100%; width: 0%;
+    background: var(--red);
+    border-radius: 2px;
+    transition: width 0.1s linear, background 1.5s ease;
+  }
+  .counter-bar-fill.slowing { background: var(--yellow); }
+  .counter-bar-fill.reducing { background: var(--eco-primary); }
+
+  .counter-footnote {
+    font-size: 11px; color: #2a3e2a;
+    letter-spacing: 0.08em;
+    margin-top: 8px;
+    font-family: 'Space Mono', monospace;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards 1.2s;
+  }
+
+  /* ─── status message ─── */
+  .status-msg {
+    margin-top: 40px;
+    font-size: clamp(14px,2vw,17px);
+    color: var(--eco-primary);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    min-height: 28px;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .status-msg.visible { opacity: 1; }
+
+  /* ───── PHASE 3: PROTOTYPE ───── */
+  #phase-proto {
+    background: var(--eco-soil);
+    gap: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    gap: 48px;
+    /* organic background texture */
+    background-image:
+      radial-gradient(ellipse 80% 60% at 10% 50%, rgba(45,106,79,0.5) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 90% 20%, rgba(76,175,125,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse 40% 40% at 80% 90%, rgba(27,67,50,0.8) 0%, transparent 50%);
+  }
+
+  /* leaf particle decorations */
+  #phase-proto::before {
+    content: '';
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      radial-gradient(circle 1px at 15% 25%, rgba(111,207,151,0.3) 0%, transparent 1px),
+      radial-gradient(circle 1px at 72% 68%, rgba(111,207,151,0.2) 0%, transparent 1px),
+      radial-gradient(circle 2px at 88% 15%, rgba(76,175,125,0.25) 0%, transparent 2px),
+      radial-gradient(circle 1px at 40% 85%, rgba(111,207,151,0.2) 0%, transparent 1px),
+      radial-gradient(circle 1px at 60% 40%, rgba(76,175,125,0.15) 0%, transparent 1px);
+  }
+
+  .proto-left {
+    flex: 1; max-width: 420px;
+    display: flex; flex-direction: column;
+    gap: 20px;
+    opacity: 0;
+    transform: translateX(-30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    position: relative; z-index: 1;
+  }
+  .proto-left.visible { opacity: 1; transform: none; }
+
+  .proto-tag {
+    font-size: 11px; letter-spacing: 0.2em;
+    color: var(--eco-bright); text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+  }
+  .proto-headline {
+    font-size: clamp(26px, 4vw, 40px);
+    font-weight: 700; line-height: 1.25;
+    color: var(--off-white);
+  }
+  .proto-headline em {
+    color: var(--eco-bright);
+    font-style: normal;
+    position: relative;
+  }
+  .proto-headline em::after {
+    content: '';
+    position: absolute; bottom: 2px; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--eco-primary), transparent);
+    border-radius: 1px;
+  }
+  .proto-desc {
+    font-size: 15px;
+    color: rgba(232,239,232,0.55);
+    line-height: 1.7; font-weight: 300;
+  }
+
+  .feature-list { display: flex; flex-direction: column; gap: 12px; }
+  .feature-item {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 14px; color: rgba(232,239,232,0.75);
+    opacity: 0; transform: translateX(-12px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    background: rgba(76,175,125,0.06);
+    border: 1px solid rgba(76,175,125,0.12);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .feature-item.visible { opacity: 1; transform: none; }
+  .feature-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--eco-primary);
+    flex-shrink: 0;
+    box-shadow: 0 0 6px var(--eco-glow);
+  }
+
+  .proto-right {
+    flex-shrink: 0;
+    width: min(260px, 40vw);
+    opacity: 0; transform: translateY(20px) scale(0.96);
+    transition: opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s;
+    position: relative; z-index: 1;
+  }
+  .proto-right.visible { opacity: 1; transform: none; }
+
+  /* eco glow behind phone */
+  .proto-right::before {
+    content: '';
+    position: absolute; inset: -20px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(76,175,125,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .phone-shell {
+    width: 100%; aspect-ratio: 9/19;
+    background: #0d1f14;
+    border-radius: 36px;
+    border: 2px solid rgba(76,175,125,0.25);
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      0 32px 80px rgba(0,0,0,0.7),
+      0 0 0 1px rgba(76,175,125,0.1),
+      inset 0 1px 0 rgba(111,207,151,0.1);
+  }
+  .phone-notch {
+    position: absolute; top: 12px; left: 50%;
+    transform: translateX(-50%);
+    width: 80px; height: 6px;
+    background: #1b3a22; border-radius: 3px;
+    z-index: 10;
+  }
+  .phone-screen {
+    position: absolute; inset: 0;
+    background: #0a160d;
+    display: flex; flex-direction: column;
+    padding-top: 32px;
+  }
+  .line-header {
+    background: linear-gradient(135deg, #06c755 0%, #04a844 100%);
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 2px 8px rgba(6,199,85,0.3);
+  }
+  .line-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: #06c755;
+  }
+  .line-name { font-size: 13px; font-weight: 600; color: #fff; font-family: 'Mitr', sans-serif; }
+  .line-sub { font-size: 9px; color: rgba(255,255,255,0.7); }
+  .line-body { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+
+  .chat-bubble {
+    max-width: 85%; padding: 8px 11px;
+    border-radius: 12px; font-size: 10px; line-height: 1.5;
+    opacity: 0; transform: translateY(6px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    font-family: 'Mitr', sans-serif;
+  }
+  .chat-bubble.visible { opacity: 1; transform: none; }
+  .chat-bubble.bot {
+    background: #162b1e; color: #c8e6c9;
+    border: 1px solid rgba(76,175,125,0.15);
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
+  }
+  .chat-bubble.user {
+    background: linear-gradient(135deg, #06c755, #04a844);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+    align-self: flex-end;
+  }
+  .chat-bubble.card {
+    background: #111f16; color: #a5d6b0;
+    border: 1px solid rgba(76,175,125,0.2);
+    border-radius: 12px;
+    align-self: flex-start;
+    padding: 10px 12px;
+  }
+  .card-title { font-size: 10px; font-weight: 600; color: var(--eco-bright); margin-bottom: 4px; }
+  .card-body { font-size: 9px; color: #6a9e75; line-height: 1.5; }
+
+  /* ───── PHASE 4: READY ───── */
+  #phase-ready {
+    background: var(--eco-soil);
+    background-image: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(45,106,79,0.6) 0%, transparent 70%);
+    gap: 24px; text-align: center;
+  }
+  .ready-icon { font-size: 64px; animation: pulse-ready 1.5s ease-in-out infinite; }
+  @keyframes pulse-ready {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.08); opacity: 0.8; }
+  }
+  .ready-title {
+    font-size: clamp(20px, 4vw, 32px);
+    font-weight: 700; color: var(--eco-bright);
+    letter-spacing: 0.03em;
+    text-shadow: 0 0 30px var(--eco-glow);
+  }
+  .ready-sub {
+    font-size: 15px;
+    color: rgba(232,239,232,0.4);
+    font-weight: 300;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px; letter-spacing: 0.1em;
+  }
+  .blink-dot {
+    display: inline-block; width: 8px; height: 8px;
+    border-radius: 50%; background: var(--eco-primary);
+    margin-left: 8px; vertical-align: middle;
+    animation: blink 1s ease-in-out infinite;
+    box-shadow: 0 0 8px var(--eco-glow);
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* ───── UTILS ───── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* grain overlay */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.5;
+  }
+
+  /* scanline */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(0,0,0,0.015) 2px, rgba(0,0,0,0.015) 4px
+    );
+    pointer-events: none; z-index: 9998;
+  }
+
+  /* ── responsive phone hide ── */
+  @media (max-width: 600px) {
+    #phase-proto { flex-direction: column; padding: 24px 20px; gap: 32px; }
+    .proto-right { width: min(200px, 55vw); }
+  }
+</style>
+</head>
+<body>
+
+<!-- PHASE 1: LOGO -->
+<div class="phase active" id="phase-logo">
+  <div class="logo-ring">
+    <span class="logo-icon">🌱</span>
+  </div>
+  <div class="logo-title">U-Dee <span>Kin-Dee</span></div>
+  <div class="logo-sub">MSU · Food Waste Innovation · SDGs 12.3 &amp; 8.4</div>
+</div>
+
+<!-- PHASE 2: GUILT COUNTER -->
+<div class="phase" id="phase-counter">
+  <div class="counter-eyebrow">ตั้งแต่คุณสแกน QR Code นี้...</div>
+  <div class="counter-wrap">
+    <span class="counter-number" id="counter">0</span>
+    <span class="counter-unit">กิโลกรัม</span>
+  </div>
+  <div class="counter-label">
+    ของอาหารถูก<strong>ทิ้งโดยเปล่าประโยชน์</strong>ทั่วโลก
+  </div>
+  <div class="counter-bar-wrap">
+    <div class="counter-bar-bg">
+      <div class="counter-bar-fill" id="bar-fill"></div>
+    </div>
+    <div class="counter-footnote">อ้างอิง: FAO — อาหารสูญเสีย ~3.5 ล้านกิโลกรัม ทุกวินาที</div>
+  </div>
+  <div class="status-msg" id="status-msg"></div>
+</div>
+
+<!-- PHASE 3: PROTOTYPE -->
+<div class="phase" id="phase-proto">
+  <div class="proto-left" id="proto-left">
+    <div class="proto-tag">💡 นี่คือสิ่งที่เราสร้างขึ้นมา</div>
+    <div class="proto-headline">
+      ระบบที่เชื่อม<br><em>อาหารส่วนเกิน</em><br>กับคนที่ต้องการ
+    </div>
+    <div class="proto-desc">บน LINE — แอปที่ทุกคนมีอยู่แล้ว<br>ไม่ต้องดาวน์โหลดอะไรเพิ่ม</div>
+    <div class="feature-list" id="feature-list">
+      <div class="feature-item"><div class="feature-dot"></div>📡 U-Dee Radar — แจ้งเตือนอาหารส่วนเกินแบบ Real-time</div>
+      <div class="feature-item"><div class="feature-dot"></div>🏪 U-Dee Merchant — Dashboard สำหรับร้านค้า</div>
+      <div class="feature-item"><div class="feature-dot"></div>🍽️ Kin-Dee Clean Plate — AI ตรวจจานสะอาด รับ Points</div>
+      <div class="feature-item"><div class="feature-dot"></div>📚 Kin-Dee Hub — ศูนย์ความรู้ SDGs &amp; โภชนาการ</div>
+    </div>
+  </div>
+  <div class="proto-right" id="proto-right">
+    <div class="phone-shell">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="line-header">
+          <div class="line-avatar">U</div>
+          <div>
+            <div class="line-name">U-Dee Kin-Dee</div>
+            <div class="line-sub">LINE Official Account</div>
+          </div>
+        </div>
+        <div class="line-body" id="chat-body">
+          <div class="chat-bubble bot">สวัสดีค่ะ! วันนี้มีอาหารส่วนเกินจากงานกีฬา 🎉</div>
+          <div class="chat-bubble card">
+            <div class="card-title">📡 U-Dee Radar แจ้งเตือน!</div>
+            <div class="card-body">กล่องข้าวหมูทอด 48 กล่อง<br>อาคาร 14 — หมดอายุ 14:30 น.<br>📍 ห่างจากคุณ 200 ม.</div>
+          </div>
+          <div class="chat-bubble user">รับเลย! 🙋</div>
+          <div class="chat-bubble bot">✅ จองแล้ว! ไปรับได้เลยค่ะ<br>+50 คะแนน Clean Plate รอคุณอยู่นะ!</div>
+          <div class="chat-bubble card">
+            <div class="card-title">🍽️ Clean Plate Challenge</div>
+            <div class="card-body">ถ่ายรูปจานสะอาด → AI ตรวจ → รับ Points<br>แลกส่วนลดหรือ donate ให้โรงเรียน</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 4: READY -->
+<div class="phase" id="phase-ready">
+  <div class="ready-icon">▶️</div>
+  <div class="ready-title">วิดีโอกำลังจะเริ่ม<span class="blink-dot"></span></div>
+  <div class="ready-sub">U-Dee Kin-Dee — Live Well, Eat Well</div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────
+const PHASE1_DURATION   = 3000;   // logo display ms
+const COUNTER_FAST_MS   = 12000;  // fast counting phase ms
+const COUNTER_SLOW_MS   = 5000;   // slowing phase ms
+const COUNTER_REDUCE_MS = 5000;   // reducing phase ms
+const PROTO_DISPLAY_MS  = 10000;  // prototype display ms
+
+// FAO: ~3.5 million kg/sec globally (rough estimate for dramatic effect)
+// We use a visually impactful per-second rate
+const FAST_RATE_PER_SEC = 3500;   // kg/sec during fast phase
+const MAX_VALUE = FAST_RATE_PER_SEC * (COUNTER_FAST_MS / 1000);
+
+// ── UTILITIES ────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const show = id => $('phase-'+id).classList.add('active');
+const hide = id => $('phase-'+id).classList.remove('active');
+
+function formatNum(n) {
+  return Math.floor(n).toLocaleString('th-TH');
+}
+
+// ── PHASE MANAGER ────────────────────────────────────────────
+function switchPhase(from, to, delay = 0) {
+  setTimeout(() => {
+    hide(from);
+    setTimeout(() => show(to), 100);
+  }, delay);
+}
+
+// ── PHASE 1 → 2 ──────────────────────────────────────────────
+setTimeout(() => {
+  switchPhase('logo', 'counter');
+  setTimeout(startCounter, 900);
+}, PHASE1_DURATION);
+
+// ── COUNTER LOGIC ────────────────────────────────────────────
+let currentValue = 0;
+let animFrame;
+let startTime;
+let phase = 'fast'; // fast | slowing | reducing | done
+let phaseStart;
+
+const counterEl  = $('counter');
+const barFill    = $('bar-fill');
+const statusMsg  = $('status-msg');
+const counterNum = document.querySelector('.counter-number');
+
+function setStatus(msg, show = true) {
+  statusMsg.textContent = msg;
+  statusMsg.classList.toggle('visible', show);
+}
+
+function startCounter() {
+  startTime = phaseStart = performance.now();
+  phase = 'fast';
+  animFrame = requestAnimationFrame(tickCounter);
+}
+
+function tickCounter(now) {
+  const elapsed = now - startTime;
+  const phaseElapsed = now - phaseStart;
+
+  if (phase === 'fast') {
+    const t = Math.min(phaseElapsed / COUNTER_FAST_MS, 1);
+    // ease-in for drama
+    const eased = t * t;
+    currentValue = eased * MAX_VALUE;
+    barFill.style.width = (t * 100) + '%';
+
+    if (phaseElapsed >= COUNTER_FAST_MS) {
+      phase = 'slowing';
+      phaseStart = now;
+      counterNum.classList.add('slowing');
+      barFill.classList.add('slowing');
+      setStatus('⚠️ ทุกวินาทีที่ผ่านไป... อาหารหายไปอีก 3,500 กิโลกรัม');
+    }
+  }
+
+  else if (phase === 'slowing') {
+    const t = Math.min(phaseElapsed / COUNTER_SLOW_MS, 1);
+    // decelerate: grows but slower
+    const slowRate = FAST_RATE_PER_SEC * (1 - t * 0.85);
+    currentValue += slowRate * (1/60);
+    barFill.style.width = Math.min(currentValue / MAX_VALUE * 100, 100) + '%';
+
+    if (phaseElapsed >= COUNTER_SLOW_MS) {
+      phase = 'reducing';
+      phaseStart = now;
+      counterNum.classList.remove('slowing');
+      counterNum.classList.add('reducing');
+      barFill.classList.remove('slowing');
+      barFill.classList.add('reducing');
+      setStatus('🌱 แต่มีระบบที่ช่วยได้ — U-Dee Kin-Dee');
+    }
+  }
+
+  else if (phase === 'reducing') {
+    const t = Math.min(phaseElapsed / COUNTER_REDUCE_MS, 1);
+    const eased = t * (2 - t); // ease-out
+    currentValue = currentValue * (1 - eased * 0.65);
+    barFill.style.width = Math.max(currentValue / MAX_VALUE * 100, 10) + '%';
+
+    if (phaseElapsed >= COUNTER_REDUCE_MS) {
+      phase = 'done';
+      setStatus('✅ เพราะเราเชื่อมอาหารส่วนเกินกับคนที่ต้องการมัน');
+      // transition to proto
+      setTimeout(() => {
+        switchPhase('counter', 'proto');
+        setTimeout(animateProto, 700);
+      }, 1800);
+    }
+  }
+
+  counterEl.textContent = formatNum(currentValue);
+
+  if (phase !== 'done') {
+    animFrame = requestAnimationFrame(tickCounter);
+  }
+}
+
+// ── PHASE 3: PROTOTYPE ANIMATION ────────────────────────────
+function animateProto() {
+  // slide in left panel
+  const left = $('proto-left');
+  const right = $('proto-right');
+  left.classList.add('visible');
+  setTimeout(() => right.classList.add('visible'), 200);
+
+  // stagger features
+  const features = document.querySelectorAll('.feature-item');
+  features.forEach((f, i) => {
+    setTimeout(() => f.classList.add('visible'), 600 + i * 250);
+  });
+
+  // animate chat bubbles
+  const bubbles = document.querySelectorAll('.chat-bubble');
+  bubbles.forEach((b, i) => {
+    setTimeout(() => b.classList.add('visible'), 1000 + i * 600);
+  });
+
+  // → phase 4
+  setTimeout(() => {
+    switchPhase('proto', 'ready');
+  }, PROTO_DISPLAY_MS);
+}
+</script>
+</body>
+</html>
